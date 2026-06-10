@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - Era dos Super Profissionais</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #003d7a;
+            --secondary: #0066cc;
+            --accent: #00a8e8;
+            --light: #e8f4f8;
+            --dark: #001f3f;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #001f3f 0%, #003d7a 50%, #001f3f 100%);
+            color: #e8f4f8;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(0, 61, 122, 0.8), transparent);
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00a8e8, #0066cc, #003d7a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInDown 1s ease-out;
+            font-weight: 900;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #a0bcc4;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .section {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 40px 20px;
+        }
+
+        .section-title {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #00a8e8;
+            animation: fadeInDown 0.8s ease-out;
+            font-weight: 700;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .card {
+            background: rgba(0, 61, 122, 0.6);
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            transition: all 0.4s ease;
+            animation: slideUp 0.8s ease-out backwards;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: #00a8e8;
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 168, 232, 0.3);
+            background: rgba(0, 61, 122, 0.9);
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+
+        .year {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00a8e8;
+            margin-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #00a8e8;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .card ul {
+            list-style: none;
+            font-size: 0.95em;
+            color: #a0bcc4;
+            line-height: 1.8;
+        }
+
+        .card li:before {
+            content: "→ ";
+            color: #0066cc;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        /* NÍVEIS */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 168, 232, 0.1));
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 30px;
+            animation: slideUp 0.8s ease-out backwards;
+            position: relative;
+        }
+
+        .level-card::before {
+            content: '';
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00a8e8, #0066cc, #003d7a);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .level-card:nth-child(1) { animation-delay: 0.2s; border-left-color: #ef4444; }
+        .level-card:nth-child(2) { animation-delay: 0.4s; border-left-color: #f59e0b; }
+        .level-card:nth-child(3) { animation-delay: 0.6s; border-left-color: #0066cc; }
+        .level-card:nth-child(4) { animation-delay: 0.8s; border-left-color: #00a8e8; }
+
+        .level-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+        }
+
+        .level-card h4 {
+            color: #0066cc;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+        }
+
+        .level-card ul {
+            list-style: none;
+            font-size: 0.95em;
+            color: #a0bcc4;
+        }
+
+        .level-card li:before {
+            content: "✓ ";
+            color: #00a8e8;
+            margin-right: 8px;
+        }
+
+        /* ARTEFATOS */
+        .artefatos-section {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 40px 20px;
+        }
+
+        .artefatos-intro {
+            background: rgba(0, 168, 232, 0.1);
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 60px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .artefatos-intro h3 {
+            font-size: 1.8em;
+            color: #00a8e8;
+            margin-bottom: 20px;
+        }
+
+        .artefatos-intro p {
+            color: #a0bcc4;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .artefatos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .artefato-card {
+            background: rgba(0, 61, 122, 0.6);
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            animation: slideUp 0.8s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .artefato-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 168, 232, 0.1), transparent);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .artefato-card:nth-child(1) { animation-delay: 0.1s; }
+        .artefato-card:nth-child(2) { animation-delay: 0.2s; }
+        .artefato-card:nth-child(3) { animation-delay: 0.3s; }
+        .artefato-card:nth-child(4) { animation-delay: 0.4s; }
+        .artefato-card:nth-child(5) { animation-delay: 0.5s; }
+        .artefato-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .artefato-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .artefato-card h4 {
+            font-size: 1.5em;
+            color: #00a8e8;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .artefato-description {
+            color: #a0bcc4;
+            line-height: 1.6;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .artefato-example {
+            background: rgba(0, 61, 122, 0.9);
+            border-left: 3px solid #0066cc;
+            padding: 12px 15px;
+            border-radius: 4px;
+            color: #00a8e8;
+            font-size: 0.9em;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* EXEMPLO JOÃO */
+        .exemplo-section {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 40px 20px;
+        }
+
+        .exemplo-card {
+            background: rgba(0, 61, 122, 0.6);
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .exemplo-card h3 {
+            font-size: 2em;
+            color: #00a8e8;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .exemplo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 968px) {
+            .exemplo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .exemplo-content h4 {
+            color: #0066cc;
+            margin: 25px 0 15px 0;
+            font-size: 1.2em;
+            text-transform: uppercase;
+        }
+
+        .exemplo-content p {
+            color: #a0bcc4;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .prompt-box {
+            background: rgba(0, 31, 63, 0.9);
+            border: 1px solid rgba(0, 168, 232, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #00a8e8;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            background: rgba(0, 168, 232, 0.2);
+            border: 1px solid #00a8e8;
+            color: #00a8e8;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            background: #00a8e8;
+            color: #001f3f;
+        }
+
+        /* DASHBOARD VISUAL */
+        .dashboard-demo {
+            background: rgba(0, 31, 63, 0.9);
+            border: 1px solid rgba(0, 168, 232, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: rgba(0, 102, 204, 0.1);
+            border: 1px solid rgba(0, 168, 232, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            animation: scaleIn 0.6s ease-out backwards;
+        }
+
+        .metric-card:nth-child(1) { animation-delay: 0.1s; }
+        .metric-card:nth-child(2) { animation-delay: 0.2s; }
+        .metric-card:nth-child(3) { animation-delay: 0.3s; }
+        .metric-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .metric-label {
+            color: #a0bcc4;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00a8e8;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(0, 168, 232, 0.2);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #a0bcc4;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            color: #00a8e8;
+            border-bottom-color: #00a8e8;
+        }
+
+        .tab-btn:hover {
+            color: #00a8e8;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* ECOSSISTEMA */
+        .ecosystem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .ecosystem-card {
+            background: rgba(0, 61, 122, 0.6);
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 35px;
+            animation: scaleIn 0.6s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ecosystem-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 168, 232, 0.2), transparent);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .ecosystem-card:nth-child(1) { animation-delay: 0.2s; }
+        .ecosystem-card:nth-child(2) { animation-delay: 0.4s; }
+        .ecosystem-card:nth-child(3) { animation-delay: 0.6s; }
+        .ecosystem-card:nth-child(4) { animation-delay: 0.8s; }
+
+        .ecosystem-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            color: #00a8e8;
+        }
+
+        .card-for {
+            color: #0066cc;
+            font-weight: bold;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ecosystem-card p {
+            color: #a0bcc4;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result {
+            background: rgba(0, 168, 232, 0.1);
+            border-left: 3px solid #0066cc;
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* MODELOS CLAUDE */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .model-card {
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 168, 232, 0.1));
+            border: 2px solid rgba(0, 168, 232, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            animation: slideUp 0.8s ease-out backwards;
+            position: relative;
+        }
+
+        .model-card::before {
+            content: '';
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00a8e8, #0066cc);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .model-card:nth-child(1) { animation-delay: 0.1s; }
+        .model-card:nth-child(2) { animation-delay: 0.2s; }
+        .model-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .model-name {
+            font-size: 1.6em;
+            color: #00a8e8;
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .model-spec {
+            color: #0066cc;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .model-card ul {
+            list-style: none;
+            color: #a0bcc4;
+        }
+
+        .model-card li:before {
+            content: "⚡ ";
+            margin-right: 8px;
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(20px, 20px);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .harness-visual {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .harness-item {
+            background: rgba(0, 168, 232, 0.1);
+            border: 2px solid rgba(0, 168, 232, 0.5);
+            border-radius: 8px;
+            padding: 25px;
+            animation: bounce 2s ease-in-out infinite;
+            text-align: center;
+        }
+
+        .harness-item:nth-child(1) { animation-delay: 0s; }
+        .harness-item:nth-child(2) { animation-delay: 0.2s; }
+        .harness-item:nth-child(3) { animation-delay: 0.4s; }
+        .harness-item:nth-child(4) { animation-delay: 0.6s; }
+
+        .harness-item-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .harness-item h4 {
+            color: #00a8e8;
+            margin-bottom: 8px;
+        }
+
+        .harness-item p {
+            color: #a0bcc4;
+            font-size: 0.9em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #5a7a88;
+            margin-top: 100px;
+            border-top: 1px solid rgba(0, 168, 232, 0.1);
+        }
+
+        .alert {
+            background: rgba(0, 168, 232, 0.1);
+            border-left: 4px solid #00a8e8;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            color: #a0bcc4;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .section-title {
+                font-size: 1.8em;
+            }
+
+            .exemplo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1>🚀 Claude Code</h1>
+        <p class="subtitle">A Era dos Super Profissionais IA</p>
+    </header>
+
+    <!-- TIMELINE -->
+    <section class="section">
+        <h2 class="section-title">Timeline da IA (2023-2026)</h2>
+        <div class="timeline">
+            <div class="card">
+                <div class="year">2023</div>
+                <h3>Ano do ChatGPT</h3>
+                <ul>
+                    <li>100M usuários em 2 meses</li>
+                    <li>Viralização completa</li>
+                    <li>Primeira revolução</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="year">2024</div>
+                <h3>Ano dos Modelos</h3>
+                <ul>
+                    <li>GPT-3.5 / GPT-4</li>
+                    <li>Claude (Anthropic)</li>
+                    <li>Modelos multimodais</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="year">2025</div>
+                <h3>Ano dos Agentes</h3>
+                <ul>
+                    <li>Vibe Code</li>
+                    <li>Frameworks: LangChain</li>
+                    <li>N8N, Replit</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="year">Final 2025</div>
+                <h3>Revolução Claude Code</h3>
+                <ul>
+                    <li>Opus 4.8</li>
+                    <li>Harness de IA</li>
+                    <li>Código com IA</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="year">2026</div>
+                <h3>Era do Harness</h3>
+                <ul>
+                    <li>Orquestração de agentes</li>
+                    <li>Super profissionais</li>
+                    <li>Sistemas operacionais IA</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODELOS CLAUDE -->
+    <section class="section">
+        <h2 class="section-title">Modelos Claude Disponíveis</h2>
+        <div class="models-grid">
+            <div class="model-card">
+                <div class="model-name">🚀 Claude Opus 4.8</div>
+                <div class="model-spec">Modelo Mais Poderoso</div>
+                <ul>
+                    <li>Raciocínio avançado</li>
+                    <li>Análise complexa</li>
+                    <li>Projetos grandes</li>
+                    <li>Ideal para: Agentes, automações robustas</li>
+                </ul>
+            </div>
+
+            <div class="model-card">
+                <div class="model-name">⚡ Claude Sonnet 4.6</div>
+                <div class="model-spec">Melhor Custo-Benefício</div>
+                <ul>
+                    <li>Velocidade alta</li>
+                    <li>Qualidade excelente</li>
+                    <li>Produção 24/7</li>
+                    <li>Ideal para: Produção, APIs, automações</li>
+                </ul>
+            </div>
+
+            <div class="model-card">
+                <div class="model-name">⚙️ Claude Haiku 4.5</div>
+                <div class="model-spec">Rápido & Eficiente</div>
+                <ul>
+                    <li>Velocidade ultra rápida</li>
+                    <li>Custo mínimo</li>
+                    <li>Respostas em tempo real</li>
+                    <li>Ideal para: Chat, queries simples, escalável</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- HARNESS -->
+    <section class="section" style="text-align: center;">
+        <h2 class="section-title">O que é Harness de Agente?</h2>
+        <p style="max-width: 800px; margin: 0 auto 50px; font-size: 1.1em; color: #a0bcc4;">
+            Um cinto de segurança/utilidade para sua inteligência agêntica. Não é só o modelo. É toda a estrutura ao redor.
+        </p>
+        <div class="harness-visual">
+            <div class="harness-item">
+                <div class="harness-item-icon">🔧</div>
+                <h4>Tools</h4>
+                <p>Ferramentas que o agente interage</p>
+            </div>
+            <div class="harness-item">
+                <div class="harness-item-icon">🧠</div>
+                <h4>Memória</h4>
+                <p>Quanto mais contexto, melhor</p>
+            </div>
+            <div class="harness-item">
+                <div class="harness-item-icon">🔐</div>
+                <h4>Permissões</h4>
+                <p>Segurança e controle</p>
+            </div>
+            <div class="harness-item">
+                <div class="harness-item-icon">🔄</div>
+                <h4>Loop</h4>
+                <p>Resolver até o fim</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 NÍVEIS -->
+    <section class="section">
+        <h2 class="section-title">Os 4 Níveis de Evolução</h2>
+        <div class="levels-grid">
+            <div class="level-card">
+                <h3>Nível 0 - Amador</h3>
+                <h4>Usa ChatGPT como Google</h4>
+                <ul>
+                    <li>Sem padrão</li>
+                    <li>Conteúdo genérico</li>
+                    <li>Pesquisas rápidas</li>
+                </ul>
+            </div>
+
+            <div class="level-card">
+                <h3>Nível 1 - Profissional IA First</h3>
+                <h4>Domina ferramentas</h4>
+                <ul>
+                    <li>Entende conceitos</li>
+                    <li>Domina modo Turbo</li>
+                    <li>Resolve com chat</li>
+                </ul>
+            </div>
+
+            <div class="level-card">
+                <h3>Nível 2 - Automatizador</h3>
+                <h4>Mapeia processos</h4>
+                <ul>
+                    <li>Domina Skills</li>
+                    <li>Cria automações</li>
+                    <li>Padronização</li>
+                </ul>
+            </div>
+
+            <div class="level-card">
+                <h3>Nível 3 - Orquestrador</h3>
+                <h4>Domina Claude Code</h4>
+                <ul>
+                    <li>Squad de agentes</li>
+                    <li>Softwares completos</li>
+                    <li>Sistemas IA</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ARTEFATOS -->
+    <section class="artefatos-section">
+        <h2 class="section-title">🎨 O que são Artefatos?</h2>
+
+        <div class="artefatos-intro">
+            <h3>Artefatos = Entregas não-Texto do Claude Chat</h3>
+            <p>
+                Artefatos são <strong>visualizações interativas</strong> que Claude cria automaticamente quando você solicita algo que não é texto. Em vez de descrever, Claude cria uma <strong>versão funcionando</strong> que você pode ver, clicar, interagir e compartilhar.
+            </p>
+            <p>
+                <strong>Quando usar:</strong> Quando você precisa de algo <strong>visual, interativo ou executável</strong> — não apenas uma descrição.
+            </p>
+            <div class="alert">
+                💡 <strong>Pro Tip:</strong> Artefatos são criados automaticamente em projeto do Claude Chat. Você não precisa pedir — se precisar de um artefato, Claude criará!
+            </div>
+        </div>
+
+        <h3 style="font-size: 2em; color: #00a8e8; margin-bottom: 40px; text-align: center;">Tipos de Artefatos</h3>
+        <div class="artefatos-grid">
+            <div class="artefato-card">
+                <div class="artefato-icon">📊</div>
+                <h4>Dashboards Interativos</h4>
+                <p class="artefato-description">
+                    Painéis com gráficos, métricas e dados em tempo real. Perfeito para monitorar KPIs, vendas, performance.
+                </p>
+                <div class="artefato-example">
+                    ✓ Gráficos dinâmicos<br>
+                    ✓ Métricas ao vivo<br>
+                    ✓ Filtros interativos
+                </div>
+            </div>
+
+            <div class="artefato-card">
+                <div class="artefato-icon">🎮</div>
+                <h4>Jogos & Interativos</h4>
+                <p class="artefato-description">
+                    Jogos, quizzes, e experiências interativas. Engaja usuários e torna o aprendizado divertido.
+                </p>
+                <div class="artefato-example">
+                    ✓ Jogo da Velha<br>
+                    ✓ Quiz de Conhecimento<br>
+                    ✓ Simuladores
+                </div>
+            </div>
+
+            <div class="artefato-card">
+                <div class="artefato-icon">🧮</div>
+                <h4>Calculadoras & Ferramentas</h4>
+                <p class="artefato-description">
+                    Calculadoras de ROI, conversão de moeda, analisadores de dados. Entrega valor instantaneamente.
+                </p>
+                <div class="artefato-example">
+                    ✓ Calculadora ROI<br>
+                    ✓ Conversor de Moeda<br>
+                    ✓ Simulador Financeiro
+                </div>
+            </div>
+
+            <div class="artefato-card">
+                <div class="artefato-icon">🌐</div>
+                <h4>Sites & Landing Pages</h4>
+                <p class="artefato-description">
+                    Sites completos, landing pages, portfólios. HTML + CSS + JS funcionando 100% no navegador.
+                </p>
+                <div class="artefato-example">
+                    ✓ Landing Page<br>
+                    ✓ Portfólio<br>
+                    ✓ Página de Vendas
+                </div>
+            </div>
+
+            <div class="artefato-card">
+                <div class="artefato-icon">📐</div>
+                <h4>Diagramas & Flowcharts</h4>
+                <p class="artefato-description">
+                    Diagramas visuais, fluxogramas, arquiteturas. Comunica processos complexos visualmente.
+                </p>
+                <div class="artefato-example">
+                    ✓ Fluxograma de Vendas<br>
+                    ✓ Arquitetura de Sistema<br>
+                    ✓ Mapa Mental
+                </div>
+            </div>
+
+            <div class="artefato-card">
+                <div class="artefato-icon">🎯</div>
+                <h4>Geradores de Conteúdo</h4>
+                <p class="artefato-description">
+                    Ferramentas que geram conteúdo: posts, títulos, ideias. Automação criativa em tempo real.
+                </p>
+                <div class="artefato-example">
+                    ✓ Gerador de Headlines<br>
+                    ✓ Gerador de Posts<br>
+                    ✓ Brainstorm Visual
+                </div>
+            </div>
+        </div>
+
+        <div class="alert" style="margin-top: 50px; font-size: 1.05em;">
+            <strong>🔑 Diferença Importante:</strong><br>
+            <strong>Claude Chat (Grátis ou Pro):</strong> Cria artefatos automaticamente. Use para prototipagem, demos, entregas rápidas.<br>
+            <strong>Cowork (Pro):</strong> Automações com acesso ao seu PC + artefatos. Use para organizar arquivos, processar PDFs, rodar scripts.<br>
+            <strong>Claude Code (Pro):</strong> Harness completo. Cria softwares, squads de agentes, APIs. Use para projetos robustos de produção.
+        </div>
+    </section>
+
+    <!-- EXEMPLOS JOÃO -->
+    <section class="exemplo-section">
+        <h2 class="section-title" style="margin-bottom: 80px;">🎯 Casos Práticos do João</h2>
+
+        <!-- EXEMPLO 1: DASHBOARD -->
+        <div class="exemplo-card">
+            <h3>📊 Nível 0 → 1: Dashboard Interativo (ARTEFATO)</h3>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab(event, 'dash-prompt')">📝 Prompt</button>
+                <button class="tab-btn" onclick="showTab(event, 'dash-visual')">📈 Resultado</button>
+                <button class="tab-btn" onclick="showTab(event, 'dash-tips')">💡 Como Fazer</button>
+            </div>
+
+            <div id="dash-prompt" class="tab-content active">
+                <h4>Prompt Exato Utilizado:</h4>
+                <div class="prompt-box">
+"Crie um dashboard interativo HTML mostrando métricas de campanhas de marketing da agência Ikgai.
+Incluir:
+- 4 métricas principais (leads, conversão, ROI, custo por aquisição)
+- Gráfico de desempenho por mês
+- Identidade visual com cores azul profundo
+- Responsivo para mobile
+- Dados fictícios realistas e animações suaves"
+                </div>
+                <button class="copy-btn" onclick="copiarTexto('Crie um dashboard interativo HTML mostrando métricas de campanhas de marketing...')">📋 Copiar Prompt</button>
+
+                <h4 style="margin-top: 25px;">Resultado Esperado:</h4>
+                <p style="color: #a0bcc4; margin-top: 15px;">
+                    ✅ Dashboard com 4 cards de métricas<br>
+                    ✅ Gráfico animado mostrando tendências<br>
+                    ✅ Design profissional com branding<br>
+                    ✅ Totalmente funcional em qualquer navegador<br>
+                    ✅ Compartilhável como artefato
+                </p>
+            </div>
+
+            <div id="dash-visual" class="tab-content">
+                <h4>Visualização do Dashboard (Artefato):</h4>
+                <div class="dashboard-demo">
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <h3 style="color: #00a8e8; font-size: 1.5em;">Ikgai - Performance de Campanhas</h3>
+                        <p style="color: #a0bcc4; margin-top: 8px;">Junho 2026</p>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Leads Gerados</div>
+                            <div class="metric-value">2.847</div>
+                            <div style="color: #10b981; margin-top: 8px; font-size: 0.9em;">↑ 23% vs mês anterior</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Taxa de Conversão</div>
+                            <div class="metric-value">8.4%</div>
+                            <div style="color: #10b981; margin-top: 8px; font-size: 0.9em;">↑ 1.2% vs mês anterior</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">ROI (Retorno)</div>
+                            <div class="metric-value">450%</div>
+                            <div style="color: #10b981; margin-top: 8px; font-size: 0.9em;">↑ 45% vs mês anterior</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Custo/Aquisição</div>
+                            <div class="metric-value">R$ 18.50</div>
+                            <div style="color: #ef4444; margin-top: 8px; font-size: 0.9em;">↓ 12% vs mês anterior</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <canvas id="dashboardChart" style="max-height: 250px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dash-tips" class="tab-content">
+                <h4>Como Criar Este Artefato:</h4>
+                <ol style="color: #a0bcc4; line-height: 2; padding-left: 20px;">
+                    <li><strong style="color: #00a8e8;">Acesse Claude Chat</strong> → claude.ai</li>
+                    <li><strong style="color: #00a8e8;">Cole o prompt acima</strong> → Exatamente como está</li>
+                    <li><strong style="color: #00a8e8;">Claude cria automaticamente</strong> → Um artefato aparece</li>
+                    <li><strong style="color: #00a8e8;">Customize</strong> → Altere cores, dados, métrica</li>
+                    <li><strong style="color: #00a8e8;">Compartilhe</strong> → Use o link do artefato</li>
+                </ol>
+
+                <div class="prompt-box" style="margin-top: 20px; background: rgba(0, 168, 232, 0.1); border-color: #0066cc; color: #0066cc;">
+💡 PRÓXIMOS PASSOS:<br>
+→ "Adicione um filtro de datas"<br>
+→ "Integre com dados do Google Sheets"<br>
+→ "Adicione botão de export para PDF"
+                </div>
+            </div>
+        </div>
+
+        <!-- EXEMPLO 2: SKILL COWORK -->
+        <div class="exemplo-card">
+            <h3>🤖 Nível 1 → 2: Automação com Cowork</h3>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab(event, 'cowork-desc')">📝 Descrição</button>
+                <button class="tab-btn" onclick="showTab(event, 'cowork-flow')">🔄 Fluxo</button>
+                <button class="tab-btn" onclick="showTab(event, 'cowork-result')">✓ Resultado</button>
+            </div>
+
+            <div id="cowork-desc" class="tab-content active">
+                <h4>O que é Cowork (Claude Work)?</h4>
+                <p style="color: #a0bcc4; margin: 15px 0; line-height: 1.8; font-size: 1.05em;">
+                    Cowork é o <strong>Claude com acesso ao seu PC</strong>. Você pode:
+                </p>
+
+                <ul style="color: #a0bcc4; margin: 20px 0; line-height: 2; padding-left: 25px;">
+                    <li>✓ Ler, editar, criar arquivos na sua pasta</li>
+                    <li>✓ Rodar automações (processar PDFs, gerar relat)</li>
+                    <li>✓ Organizar pastas e arquivos</li>
+                    <li>✓ Executar scripts</li>
+                    <li>✓ Integrar com Google Drive, Notion, Slack</li>
+                </ul>
+
+                <h4 style="margin-top: 25px;">Exemplo: Skill de Processamento de Propostas</h4>
+                <div class="prompt-box">
+Gatilho: Vendedor envia transcrição de call
+↓
+Cowork (rodando em background):
+1. Extrai informações (nome, orçamento, timeline)
+2. Lê template de proposta (salvo na pasta)
+3. Personaliza com dados
+4. Aplica identidade visual
+5. Gera PDF pronto para enviar
+↓
+Resultado: Proposta em 2 min (antes: 45 min)
+                </div>
+            </div>
+
+            <div id="cowork-flow" class="tab-content">
+                <h4>Fluxo de Automação com Cowork:</h4>
+                <div style="background: rgba(0, 31, 63, 0.8); border: 1px solid rgba(0, 168, 232, 0.3); border-radius: 8px; padding: 30px; margin: 20px 0;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;">
+                        <div style="background: rgba(0, 168, 232, 0.2); padding: 15px 20px; border-radius: 8px; color: #00a8e8; font-weight: bold;">
+                            1️⃣ Input
+                        </div>
+                        <div style="color: #0066cc; font-size: 1.5em;">→</div>
+                        <div style="background: rgba(0, 168, 232, 0.2); padding: 15px 20px; border-radius: 8px; color: #00a8e8; font-weight: bold;">
+                            2️⃣ Cowork Processa
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <div style="background: rgba(0, 168, 232, 0.2); padding: 15px 20px; border-radius: 8px; color: #00a8e8; font-weight: bold;">
+                            3️⃣ Salva Resultado
+                        </div>
+                        <div style="color: #0066cc; font-size: 1.5em;">→</div>
+                        <div style="background: rgba(16, 185, 129, 0.2); padding: 15px 20px; border-radius: 8px; color: #10b981; font-weight: bold;">
+                            ✓ Output Pronto
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cowork-result" class="tab-content">
+                <h4>Resultados Medidos:</h4>
+                <p style="color: #a0bcc4; margin: 15px 0; font-size: 1.05em; line-height: 1.8;">
+                    <strong style="color: #00a8e8;">Tempo por proposta:</strong><br>
+                    Antes: 45 minutos (pesquisa + formatação + revisão)<br>
+                    Depois: 2 minutos (revisão final apenas)<br>
+                    <strong style="color: #10b981;">Ganho: 43 min/proposta × 20 vendedores = 14h/dia economizadas</strong>
+                </p>
+
+                <p style="color: #a0bcc4; margin: 20px 0; font-size: 1.05em; line-height: 1.8;">
+                    <strong style="color: #00a8e8;">Taxa de aceitação:</strong><br>
+                    Antes: 65% (propostas genéricas)<br>
+                    Depois: 83% (propostas personalizadas)<br>
+                    <strong style="color: #10b981;">Ganho: +18% de conversão</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- EXEMPLO 3: CLAUDE CODE -->
+        <div class="exemplo-card">
+            <h3>⚡ Nível 2 → 3: Squad de Agentes com Claude Code</h3>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab(event, 'code-desc')">📝 O que é</button>
+                <button class="tab-btn" onclick="showTab(event, 'code-squad')">🤖 Squad</button>
+                <button class="tab-btn" onclick="showTab(event, 'code-result')">📊 Resultado</button>
+            </div>
+
+            <div id="code-desc" class="tab-content active">
+                <h4>Claude Code: Harness Completo</h4>
+                <p style="color: #a0bcc4; margin: 15px 0; line-height: 1.8; font-size: 1.05em;">
+                    Claude Code é <strong>Claude rodando em um terminal / IDE</strong> com acesso total ao seu computador e internet. Você escreve <strong>uma instrução</strong> e Claude:
+                </p>
+
+                <ul style="color: #a0bcc4; margin: 20px 0; line-height: 2; padding-left: 25px;">
+                    <li>✓ Cria código pronto para produção</li>
+                    <li>✓ Roda testes automaticamente</li>
+                    <li>✓ Integra com APIs e bancos de dados</li>
+                    <li>✓ Cria múltiplos agentes que trabalham juntos</li>
+                    <li>✓ Constrói softwares completos do zero</li>
+                </ul>
+
+                <div class="alert">
+                    <strong>Exemplo Real:</strong> Um vendedor pediu: "Quero um sistema que busca leads no LinkedIn, envia mensagens automáticas e rastreia quem respondeu". Claude Code criou em 3 horas o que levaria 2 semanas para um dev fazer.
+                </div>
+            </div>
+
+            <div id="code-squad" class="tab-content">
+                <h4>Squad de Agentes em Ação:</h4>
+                <p style="color: #a0bcc4; margin-bottom: 20px;">Imagine 5 agentes especializados trabalhando juntos:</p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: rgba(0, 102, 204, 0.1); border-left: 3px solid #00a8e8; padding: 15px; border-radius: 4px;">
+                        <strong style="color: #00a8e8;">🔍 Agente 1: Scout</strong>
+                        <p style="color: #a0bcc4; font-size: 0.9em; margin-top: 8px;">Busca leads em múltiplas fontes</p>
+                    </div>
+                    <div style="background: rgba(0, 102, 204, 0.1); border-left: 3px solid #00a8e8; padding: 15px; border-radius: 4px;">
+                        <strong style="color: #00a8e8;">✍️ Agente 2: Writer</strong>
+                        <p style="color: #a0bcc4; font-size: 0.9em; margin-top: 8px;">Gera mensagens personalizadas</p>
+                    </div>
+                    <div style="background: rgba(0, 102, 204, 0.1); border-left: 3px solid #00a8e8; padding: 15px; border-radius: 4px;">
+                        <strong style="color: #00a8e8;">📤 Agente 3: Sender</strong>
+                        <p style="color: #a0bcc4; font-size: 0.9em; margin-top: 8px;">Envia pelo LinkedIn/Email</p>
+                    </div>
+                    <div style="background: rgba(0, 102, 204, 0.1); border-left: 3px solid #00a8e8; padding: 15px; border-radius: 4px;">
+                        <strong style="color: #00a8e8;">📊 Agente 4: Tracker</strong>
+                        <p style="color: #a0bcc4; font-size: 0.9em; margin-top: 8px;">Monitora respostas</p>
+                    </div>
+                    <div style="background: rgba(0, 102, 204, 0.1); border-left: 3px solid #00a8e8; padding: 15px; border-radius: 4px;">
+                        <strong style="color: #00a8e8;">🎯 Agente 5: Closer</strong>
+                        <p style="color: #a0bcc4; font-size: 0.9em; margin-top: 8px;">Segue up com quem respondeu</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="code-result" class="tab-content">
+                <h4>Resultados de Quem Usa Claude Code:</h4>
+                <ul style="color: #a0bcc4; line-height: 2; padding-left: 25px;">
+                    <li><strong style="color: #10b981;">Débora:</strong> Sistema de automação de nota fiscal que economizou 20h/semana</li>
+                    <li><strong style="color: #10b981;">Ian:</strong> Squad de agentes analisando 1.000 concorrentes por dia (antes: manual)</li>
+                    <li><strong style="color: #10b981;">André:</strong> Sistema de lançamento de infoproduto automático (leads + vendas + suporte)</li>
+                    <li><strong style="color: #10b981;">Mateus:</strong> 22 agentes conectados no Telegram respondendo clientes 24/7</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ECOSSISTEMA -->
+    <section class="section">
+        <h2 class="section-title">Ecossistema Anthropic Completo</h2>
+        <div class="ecosystem-grid">
+            <div class="ecosystem-card">
+                <h3>💬 Claude Chat</h3>
+                <div class="card-for"><strong>Para:</strong> Aprender, criar conteúdo, gerar ideias</div>
+                <p><strong>Acesso:</strong> Gratuito ou Pro (R$150/mês)</p>
+                <p><strong>Criativos Você:</strong> Artefatos (dashboards, sites, calculadoras)</p>
+                <div class="result">✓ Ideal para: Prototipagem rápida, criação de conteúdo</div>
+            </div>
+
+            <div class="ecosystem-card">
+                <h3>🎯 Cowork (Claude Work)</h3>
+                <div class="card-for"><strong>Para:</strong> Automações com acesso ao seu PC</div>
+                <p><strong>Acesso:</strong> Plano Pro</p>
+                <p><strong>Cria Para Você:</strong> Automações, processamento de arquivos</p>
+                <div class="result">✓ Ideal para: Organizar pastas, processar PDFs, rodar scripts</div>
+            </div>
+
+            <div class="ecosystem-card">
+                <h3>⚡ Claude Code</h3>
+                <div class="card-for"><strong>Para:</strong> Projetos robustos e squad de agentes</div>
+                <p><strong>Acesso:</strong> Plano Pro</p>
+                <p><strong>Cria Para Você:</strong> Softwares, APIs, sistemas IA completos</div>
+                <div class="result">✓ Ideal para: Sistemas operacionais IA, automações escaláveis</div>
+            </div>
+
+            <div class="ecosystem-card">
+                <h3>🧠 Claude API</h3>
+                <div class="card-for"><strong>Para:</strong> Developers integrarem em produtos</div>
+                <p><strong>Acesso:</strong> Pay-as-you-go (por token usado)</p>
+                <p><strong>Cria Para Você:</strong> Integração programada em apps</p>
+                <div class="result">✓ Ideal para: Integrar IA em seus produtos</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DESAFIO -->
+    <section class="section">
+        <div style="background: linear-gradient(135deg, rgba(0, 102, 204, 0.15), rgba(0, 168, 232, 0.15)); border: 2px solid rgba(0, 168, 232, 0.3); border-radius: 12px; padding: 50px; text-align: center; animation: slideUp 0.8s ease-out;">
+            <h2 style="font-size: 2.2em; margin-bottom: 30px; color: #00a8e8;">🎯 Seu Desafio</h2>
+            <div style="max-width: 800px; margin: 0 auto; line-height: 2.5;">
+                <p style="margin: 15px 0; font-size: 1.1em; color: #a0bcc4;">
+                    <strong style="color: #0066cc;">1.</strong> Comece HOJE mesmo
+                </p>
+                <p style="margin: 15px 0; font-size: 1.1em; color: #a0bcc4;">
+                    <strong style="color: #0066cc;">2.</strong> Escolha 1 processo na sua empresa para automatizar
+                </p>
+                <p style="margin: 15px 0; font-size: 1.1em; color: #a0bcc4;">
+                    <strong style="color: #0066cc;">3.</strong> Siga a jornada (Claude Chat → Cowork → Claude Code)
+                </p>
+                <p style="margin: 15px 0; font-size: 1.1em; color: #a0bcc4;">
+                    <strong style="color: #0066cc;">4.</strong> Crie um artefato, uma automação ou um sistema
+                </p>
+                <p style="margin: 15px 0; font-size: 1.1em; color: #a0bcc4;">
+                    <strong style="color: #0066cc;">5.</strong> Compartilhe o resultado com o time
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p style="font-size: 1.2em; color: #00a8e8; font-weight: bold;">🚀 Claude Code - Era dos Super Profissionais</p>
+        <p style="margin-top: 20px; font-size: 1.2em; color: #00a8e8; font-weight: bold;">
+            Treinador: <span style="background: linear-gradient(135deg, #00a8e8, #0066cc, #003d7a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Romulo Carracho</span>
+        </p>
+        <p style="margin-top: 10px; color: #5a7a88;">Especialista em AI | Desenvolvimento & Automação</p>
+        <p style="margin-top: 10px; color: #5a7a88;">Mestre Treinador de Claude | Arquiteto de Sistemas IA</p>
+        <p style="margin-top: 20px; color: #5a7a88;">Compartilhe este treinamento com seus colegas</p>
+    </footer>
+
+    <script>
+        function showTab(evt, tabName) {
+            const parent = evt.currentTarget.closest('.exemplo-card') || evt.currentTarget.parentElement;
+            const tabs = parent.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const buttons = parent.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            const tabContent = parent.querySelector('#' + tabName);
+            if (tabContent) {
+                tabContent.classList.add('active');
+            }
+            evt.currentTarget.classList.add('active');
+        }
+
+        function copiarTexto(texto) {
+            navigator.clipboard.writeText(texto);
+            alert('✓ Prompt copiado para a área de transferência!');
+        }
+
+        window.addEventListener('load', function() {
+            const ctx = document.getElementById('dashboardChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho'],
+                        datasets: [
+                            {
+                                label: 'Leads',
+                                data: [1200, 1500, 1800, 2100, 2450, 2847],
+                                borderColor: '#00a8e8',
+                                backgroundColor: 'rgba(0, 168, 232, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Conversões',
+                                data: [80, 105, 145, 165, 185, 239],
+                                borderColor: '#0066cc',
+                                backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#a0bcc4'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: '#a0bcc4'
+                                },
+                                grid: {
+                                    color: 'rgba(0, 168, 232, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#a0bcc4'
+                                },
+                                grid: {
+                                    color: 'rgba(0, 168, 232, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
